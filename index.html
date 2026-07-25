@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Светльо &amp; Петра — Покана за сватба</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="page-frame" aria-hidden="true">
+  <div class="frame-lace top"></div>
+  <div class="frame-lace bottom"></div>
+  <div class="frame-lace left"></div>
+  <div class="frame-lace right"></div>
+  <svg class="frame-swan" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18,78 C16,60 30,50 44,53 C46,38 40,26 49,15 C55,8 66,9 69,17 C71,23 66,27 61,25 C66,31 64,39 55,42 C64,47 74,55 80,68 C85,78 80,88 70,88 L26,88 C17,88 15,84 18,78 Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="63" cy="18" r="2" fill="currentColor"/>
+  </svg>
+</div>
+
+<section class="hero">
+  <div class="ripple"></div>
+  <div class="eyebrow">Приключение за един ден</div>
+  <h1 class="names">
+    <span class="name-line">Светльо</span>
+    <span class="amp">&amp;</span>
+    <span class="name-line">Петра</span>
+  </h1>
+  <div class="hero-date">7 юли · <span id="wedding-year">2027</span></div>
+  <div class="hero-place">Ресторант „Лебед“, Панчарево, София</div>
+  <div class="countdown" id="countdown">
+    <div><span class="num" id="cd-days">–</span><span class="lbl">дни</span></div>
+    <div><span class="num" id="cd-hours">–</span><span class="lbl">часа</span></div>
+    <div><span class="num" id="cd-min">–</span><span class="lbl">мин.</span></div>
+  </div>
+  <a href="rsvp.html" class="hero-cta">Към въпросника</a>
+</section>
+
+<div class="ornament"><span class="bar"></span><span class="glyph">❦</span><span class="bar"></span></div>
+
+<section class="details" id="details">
+  <div class="section-head">
+    <div class="eyebrow">Детайли</div>
+    <h2>Къде и кога</h2>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card">
+      <h3>Място</h3>
+      <p><strong>Ресторант „Лебед“</strong></p>
+      <p>ул. „Самоковско шосе“ 241<br>1137 Панчарево, София</p>
+      <p class="note">Церемония и тържество на едно място — до езерото.</p>
+      <div class="map-frame">
+        <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=%D0%A0%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%B0%D0%BD%D1%82%20%D0%9B%D0%B5%D0%B1%D0%B5%D0%B4%2C%20%D1%83%D0%BB.%20%D0%A1%D0%B0%D0%BC%D0%BE%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%20%D1%88%D0%BE%D1%81%D0%B5%20241%2C%20%D0%9F%D0%B0%D0%BD%D1%87%D0%B0%D1%80%D0%B5%D0%B2%D0%BE&output=embed"></iframe>
+      </div>
+      <a class="btn-line" href="https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%B0%D0%BD%D1%82+%D0%9B%D0%B5%D0%B1%D0%B5%D0%B4+%D0%9F%D0%B0%D0%BD%D1%87%D0%B0%D1%80%D0%B5%D0%B2%D0%BE" target="_blank" rel="noopener">Отвори в Google Maps</a>
+    </div>
+    <div class="detail-card">
+      <h3>Програма</h3>
+      <p><strong>Начало:</strong> <span id="prog-time">часът предстои</span></p>
+      <p><strong>Дата:</strong> 7 юли <span id="prog-year">2027</span> г.</p>
+      <p class="note">Точният час и дрескод ще допълним тук — засега пазете деня свободен.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="script">С обич,</span>
+  Светльо &amp; Петра
+</footer>
+
+<script>
+/* Set the actual wedding year here once confirmed. */
+var WEDDING_YEAR = 2027;
+var WEDDING_DATE = new Date(WEDDING_YEAR + "-07-07T18:00:00");
+
+document.getElementById("wedding-year").textContent = WEDDING_YEAR;
+document.getElementById("prog-year").textContent = WEDDING_YEAR;
+
+function updateCountdown(){
+  var now = new Date();
+  var diff = WEDDING_DATE.getTime() - now.getTime();
+  if(diff < 0) diff = 0;
+  var d = Math.floor(diff/86400000);
+  var h = Math.floor((diff%86400000)/3600000);
+  var m = Math.floor((diff%3600000)/60000);
+  document.getElementById("cd-days").textContent = d;
+  document.getElementById("cd-hours").textContent = h;
+  document.getElementById("cd-min").textContent = m;
+}
+updateCountdown();
+setInterval(updateCountdown, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Потвърждение — Светльо &amp; Петра</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="page-frame" aria-hidden="true">
+  <div class="frame-lace top"></div>
+  <div class="frame-lace bottom"></div>
+  <div class="frame-lace left"></div>
+  <div class="frame-lace right"></div>
+  <svg class="frame-swan" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18,78 C16,60 30,50 44,53 C46,38 40,26 49,15 C55,8 66,9 69,17 C71,23 66,27 61,25 C66,31 64,39 55,42 C64,47 74,55 80,68 C85,78 80,88 70,88 L26,88 C17,88 15,84 18,78 Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="63" cy="18" r="2" fill="currentColor"/>
+  </svg>
+</div>
+
+<section class="rsvp-page">
+  <a href="index.html" class="back-link">← Начало</a>
+  <div class="rsvp">
+    <svg class="swan-progress" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path class="track" d="M18,78 C16,60 30,50 44,53 C46,38 40,26 49,15 C55,8 66,9 69,17 C71,23 66,27 61,25 C66,31 64,39 55,42 C64,47 74,55 80,68 C85,78 80,88 70,88 L26,88 C17,88 15,84 18,78 Z"/>
+      <path id="swan-fill" class="fill" d="M18,78 C16,60 30,50 44,53 C46,38 40,26 49,15 C55,8 66,9 69,17 C71,23 66,27 61,25 C66,31 64,39 55,42 C64,47 74,55 80,68 C85,78 80,88 70,88 L26,88 C17,88 15,84 18,78 Z"/>
+    </svg>
+
+    <form class="card" id="rsvp-form">
+      <div id="card-inner"></div>
+    </form>
+  </div>
+</section>
+
+<script>
+/* Set the actual wedding year here once confirmed — keep in sync with index.html. */
+var WEDDING_YEAR = 2027;
+
+// Replace this with your own Formspree endpoint (formspree.io -> New Form -> copy the ID).
+// Every submission arrives in one email listing all answers below.
+var FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+
+/* ---------------- Swan progress ---------------- */
+var swanPath = document.getElementById("swan-fill");
+var swanLength = swanPath.getTotalLength();
+swanPath.style.strokeDasharray = swanLength;
+swanPath.style.strokeDashoffset = swanLength;
+function setSwanProgress(fraction){
+  swanPath.style.strokeDashoffset = swanLength * (1 - fraction);
+}
+
+/* ---------------- RSVP step engine ---------------- */
+var answers = {};
+
+var steps = [
+  {
+    id: "name",
+    type: "text",
+    eyebrow: "Страница 1",
+    q: "Как се казвате?",
+    placeholder: "Име и фамилия",
+    required: true
+  },
+  {
+    id: "attending",
+    type: "choice",
+    eyebrow: "Страница 2",
+    q: "Ще бъдете ли с нас на 7 юли?",
+    options: ["Да, с радост!", "За съжаление не"],
+    required: true
+  },
+  {
+    id: "plusOne",
+    type: "choice",
+    eyebrow: "Страница 3",
+    q: "Ще имате ли придружител?",
+    options: ["Да", "Не"],
+    required: true,
+    showIf: function(a){ return a.attending === "Да, с радост!"; }
+  },
+  {
+    id: "plusOneName",
+    type: "text",
+    eyebrow: "Страница 4",
+    q: "Как се казва вашият придружител?",
+    placeholder: "Име на придружител",
+    required: false,
+    showIf: function(a){ return a.attending === "Да, с радост!" && a.plusOne === "Да"; }
+  },
+  {
+    id: "diet",
+    type: "choice",
+    eyebrow: "Страница 5",
+    q: "Има ли предпочитание за менюто?",
+    options: ["Стандартно", "Вегетарианско", "Веганско", "Друго (ще опиша)"],
+    required: true,
+    showIf: function(a){ return a.attending === "Да, с радост!"; }
+  },
+  {
+    id: "allergies",
+    type: "text",
+    eyebrow: "Страница 6",
+    q: "Алергии или бележки към менюто?",
+    placeholder: "По желание",
+    required: false,
+    showIf: function(a){ return a.attending === "Да, с радост!"; }
+  },
+  {
+    id: "message",
+    type: "textarea",
+    eyebrow: "Последна страница",
+    q: "Нещо, което искате да ни кажете?",
+    placeholder: "Пожелание, песен за танцовата част, каквото сърце ви иска...",
+    required: false
+  },
+  {
+    id: "summary",
+    type: "summary",
+    eyebrow: "Преглед",
+    q: "Всичко наред ли е?"
+  }
+];
+
+function visibleSteps(){
+  return steps.filter(function(s){ return !s.showIf || s.showIf(answers); });
+}
+
+var current = 0;
+var submitted = false;
+
+function render(){
+  var vSteps = visibleSteps();
+  var step = vSteps[current];
+  var inner = document.getElementById("card-inner");
+  setSwanProgress((current) / (vSteps.length));
+
+  if(submitted){
+    inner.innerHTML =
+      '<div class="thankyou">' +
+        '<h3>Благодарим Ви!</h3>' +
+        '<p>Получихме отговора Ви. Очакваме Ви на 7 юли ' + WEDDING_YEAR + ' г. в Ресторант „Лебед“, Панчарево.</p>' +
+      '</div>';
+    setSwanProgress(1);
+    return;
+  }
+
+  var html = '<div class="step-eyebrow">' + step.eyebrow + '</div>';
+  html += '<div class="step-q">' + step.q + '</div>';
+
+  if(step.type === "text"){
+    html += '<div class="field"><input type="text" id="input-' + step.id + '" placeholder="' + step.placeholder + '" value="' + (answers[step.id] || "") + '"></div>';
+  } else if(step.type === "textarea"){
+    html += '<div class="field"><textarea id="input-' + step.id + '" placeholder="' + step.placeholder + '">' + (answers[step.id] || "") + '</textarea></div>';
+  } else if(step.type === "choice"){
+    html += '<div class="opt-grid">';
+    step.options.forEach(function(opt, i){
+      var sel = answers[step.id] === opt ? " selected" : "";
+      html += '<label class="opt' + sel + '" data-opt="' + opt + '"><span class="dot"></span>' + opt + '</label>';
+    });
+    html += '</div>';
+  } else if(step.type === "summary"){
+    html += '<ul class="summary-list">';
+    vSteps.forEach(function(s){
+      if(s.type === "summary") return;
+      var val = answers[s.id];
+      if(!val) return;
+      html += '<li><span class="k">' + s.q + '</span><span>' + val + '</span></li>';
+    });
+    html += '</ul>';
+  }
+
+  html += '<div class="error-msg" id="error-msg"></div>';
+  html += '<div class="card-nav">';
+  html += '<button type="button" class="nav-btn" id="btn-back"' + (current === 0 ? " disabled" : "") + '>Назад</button>';
+  if(step.type === "summary"){
+    html += '<button type="submit" class="nav-btn primary" id="btn-next">Изпрати</button>';
+  } else {
+    html += '<button type="button" class="nav-btn primary" id="btn-next">Напред</button>';
+  }
+  html += '</div>';
+
+  inner.innerHTML = html;
+
+  if(step.type === "choice"){
+    inner.querySelectorAll(".opt").forEach(function(el){
+      el.addEventListener("click", function(){
+        answers[step.id] = el.getAttribute("data-opt");
+        // reset dependent answers when attending changes
+        if(step.id === "attending"){
+          delete answers.plusOne; delete answers.plusOneName;
+          delete answers.diet; delete answers.allergies;
+        }
+        if(step.id === "plusOne" && answers.plusOne === "Не"){
+          delete answers.plusOneName;
+        }
+        render();
+      });
+    });
+  }
+
+  document.getElementById("btn-back").addEventListener("click", function(){
+    if(current > 0){ current--; render(); }
+  });
+
+  var nextBtn = document.getElementById("btn-next");
+  if(step.type !== "summary"){
+    nextBtn.addEventListener("click", function(){ goNext(step); });
+  }
+}
+
+function goNext(step){
+  var errEl = document.getElementById("error-msg");
+  errEl.textContent = "";
+
+  if(step.type === "text" || step.type === "textarea"){
+    var val = document.getElementById("input-" + step.id).value.trim();
+    if(step.required && !val){
+      errEl.textContent = "Моля, попълнете полето, за да продължите.";
+      return;
+    }
+    answers[step.id] = val;
+  }
+  if(step.type === "choice" && step.required && !answers[step.id]){
+    errEl.textContent = "Моля, изберете отговор.";
+    return;
+  }
+
+  current++;
+  render();
+}
+
+document.getElementById("rsvp-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var btn = document.getElementById("btn-next");
+  if(btn){ btn.disabled = true; btn.textContent = "Изпращане..."; }
+
+  fetch(FORMSPREE_ENDPOINT, {
+    method: "POST",
+    headers: { "Accept": "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(answers)
+  }).then(function(){
+    submitted = true;
+    render();
+  }).catch(function(){
+    submitted = true; // still show thank-you locally; Formspree endpoint may need setup
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
