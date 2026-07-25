@@ -6,7 +6,7 @@
 <title>Светльо &amp; Петра — Покана за сватба</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Pinyon+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Pinyon+Script&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --ivory:#F1E4C3;
@@ -41,7 +41,7 @@ h1,h2,h3{
   margin:0;
   letter-spacing:0.01em;
 }
-.script{font-family:'Yeseva One',serif;}
+.script{font-family:'Marck Script',cursive;font-weight:400;}
 a{color:inherit;}
 .eyebrow{
   font-family:'Yeseva One',serif;
@@ -373,10 +373,11 @@ textarea{resize:vertical;min-height:90px;}
 .nav-btn.primary{
   color:var(--ivory-2);
   background:var(--sage);
+  border:1px solid var(--sage);
   padding:12px 26px;
-  transition:background 0.2s;
+  transition:background 0.25s, color 0.25s;
 }
-.nav-btn.primary:hover{background:#4a1319;}
+.nav-btn.primary:hover{background:transparent;color:var(--sage);}
 .nav-btn.primary:disabled{background:#c9b393;cursor:not-allowed;}
 .nav-btn:disabled{opacity:0.3;cursor:default;}
 
@@ -420,7 +421,7 @@ footer{
   font-size:0.78rem;
   letter-spacing:0.08em;
 }
-footer .script{font-size:1.3rem;color:var(--gold);display:block;margin-bottom:8px;}
+footer .script{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:8px;}
 
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto;}
@@ -428,8 +429,11 @@ footer .script{font-size:1.3rem;color:var(--gold);display:block;margin-bottom:8p
 
 /* ---------- Page frame ---------- */
 .page-frame{
-  position:fixed;
-  inset:0;
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:100vh;
   pointer-events:none;
   z-index:500;
 }
@@ -534,7 +538,7 @@ body.intro-active{overflow:hidden;}
   100%{width:230px;height:230px;margin:-115px 0 0 -115px;opacity:0;}
 }
 .intro-overlay.opening .envelope-img{
-  animation:envelope-open 1.8s cubic-bezier(.4,0,.2,1) forwards;
+  animation:envelope-open 1.6s forwards;
 }
 .intro-overlay.opening .ring{animation:none;opacity:0;}
 .intro-overlay.opening .envelope-date,
@@ -542,24 +546,18 @@ body.intro-active{overflow:hidden;}
   animation:fade-out-fast 0.5s ease forwards;
 }
 @keyframes envelope-open{
-  0%{transform:scale(1);}
-  6%{transform:scale(1.06);}
-  12%{transform:scale(1);}
-  18%{transform:scale(1.06);}
-  24%{transform:scale(1);}
-  30%{transform:scale(1.06);}
-  36%{transform:scale(1);}
-  42%{transform:scale(1.07);}
-  48%{transform:scale(1);}
-  70%{transform:scale(1.55) translateY(0);opacity:1;}
-  100%{transform:scale(1.3) translateY(-160px);opacity:0;}
+  0%{transform:scale(1,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}
+  38%{transform:scale(1.16,1.24);animation-timing-function:cubic-bezier(.45,0,.55,1);}
+  58%{transform:scale(0.97,0.94);animation-timing-function:ease-in;}
+  72%{transform:scale(1.04,1.04);opacity:1;animation-timing-function:ease-in;}
+  100%{transform:scale(3.2,3.2);opacity:0;}
 }
 @keyframes fade-out-fast{
   to{opacity:0;transform:translateY(-10px);}
 }
 .intro-cta{
-  font-family:'Pinyon Script',cursive;
-  font-size:clamp(1.3rem, 4.4vw, 1.7rem);
+  font-family:'Marck Script',cursive;
+  font-size:clamp(1.5rem, 5vw, 1.95rem);
   color:var(--gold);
   border:none;
 }
@@ -859,7 +857,7 @@ introOverlay.addEventListener("click", function(){
   document.body.classList.remove("intro-active");
   setTimeout(function(){
     introOverlay.classList.add("closed");
-  }, 1750);
+  }, 1600);
 });
 
 </script>
